@@ -1,7 +1,7 @@
 // Plataformas alojadas en el NUC bajo /apps/<id>/ (solo servidor propio).
 // - Solo abren con sesión de DitalApp y si el usuario cumple el acceso de su tarjeta del portal
 //   (grupos o personas configurados en Gestión › Datos › Accesos del inicio; si no hay, los grupos por defecto).
-// - Archivos: primero datos/plataformas/<id>/ (lo que actualiza un proceso, p. ej. Python) y luego plataformas/<id>/ del repo.
+// - Archivos: primero datos/plataformas/<id>/ (lo que actualiza un proceso, p. ej. desde la SQL madre) y luego plataformas/<id>/ del repo.
 // - Datos compartidos: /apps/<id>/api/datos/<clave> (GET lo leen todos los con acceso; POST solo editores).
 import fs from "node:fs"
 import path from "node:path"

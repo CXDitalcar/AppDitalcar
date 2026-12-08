@@ -91,7 +91,7 @@ El PC **no abre puertos** ni expone su IP: el túnel sale desde el PC hacia Clou
 ## 10. Plataformas de gestión desde DitalApp
 
 - **Dentro del NUC** (`/apps/<nombre>/`): Guías de llamada BDC y Dashboard BDC. Solo abren con sesión de DitalApp y si la persona cumple el acceso de su tarjeta. Las Guías se guardan en la base del NUC: una sola versión para todo el equipo (editan Experiencia, PM y los correos de `PLATAFORMAS_EDITORES`).
-- Datos que actualiza un proceso (por ejemplo, Python con los JSON del dashboard): déjalos en `datos\plataformas\<nombre>\` (ej. `datos\plataformas\bdc-dashboard\data\latest.json`); tienen prioridad sobre los del código y no se pierden al actualizar la app.
+- Datos que actualiza un proceso (por ejemplo, los JSON del dashboard generados desde la SQL madre de la NUC): déjalos en `datos\plataformas\<nombre>\` (ej. `datos\plataformas\bdc-dashboard\data\latest.json`); tienen prioridad sobre los del código y no se pierden al actualizar la app.
 - **Externas** (Call center BDC, Seguimiento Comercial): siguen en su lugar y con su propio login; DitalApp solo muestra el botón. El enlace del Call center se ingresa en Gestión › Datos › Accesos del inicio (sin enlace, la tarjeta no aparece).
 - **Quién ve qué**: Gestión › Datos › Accesos del inicio. En cada tarjeta marca grupos de perfiles (incluido "Call center") y/o escribe correos de personas. Sin marcar = regla por defecto. Ocultar un botón no protege el otro sistema: su login sigue siendo su protección.
 - Las tarjetas de `/apps/` solo aparecen cuando DitalApp corre en el NUC (en Azure no existen).

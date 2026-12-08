@@ -51,6 +51,9 @@ const inGroups = (user: UserScope, grupos: string[]) => roleGroupsFor(user).some
 
 // Grupos por defecto de las plataformas del BDC (los mismos que usa el servidor propio).
 export const BDC_GRUPOS = ["CALL_CENTER", "GERENCIAS"]
+// Seguimiento Comercial (plataforma de Innovación): solo quienes la usan hoy, según su traspaso:
+// jefes de local, gerencias y jefaturas de marca. Se ajusta en Gestión › Datos › Accesos del inicio.
+export const SEGUIMIENTO_COMERCIAL_GRUPOS = ["JEFATURAS", "GERENCIAS"]
 
 const notJunior = (user: UserScope) => user.role !== "ASISTENTE_JUNIOR"
 
@@ -68,7 +71,7 @@ export const DEFAULT_CARDS: PortalCardDef[] = [
   { id: "contabilidad", seccion: "ACCESOS", nombre: "Contabilidad", descripcion: "Listas de precio de marca, bonos por cobrar y seguimiento de notas de venta.", url: "/contabilidad", newTab: true, icon: "bandeja", visible: (u) => canAccessContabilidad(u) },
   { id: "dito-admin", seccion: "ACCESOS", nombre: "Administración de DITO", descripcion: "Interruptor de la Ruta, respaldo y vaciado, evolutivos anteriores (solo administradores).", url: "/dito-admin", icon: "externo", visible: (u) => isDitoAdminUser(u) },
   { id: "ruta", seccion: "ACCESOS", nombre: "Ruta de Experiencia", descripcion: "Formulario semanal de la sucursal y auditorías.", url: "/formularios", icon: "ruta", badge: "ruta", visible: (_u, p) => p.formularios },
-  { id: "seguimiento-comercial", seccion: "ACCESOS", nombre: "Seguimiento Comercial", descripcion: "Ventas, créditos, seguros, tasaciones y leads por local.", url: "https://lolivares284.github.io/seguimiento-comercial/", icon: "externo", visible: notJunior },
+  { id: "seguimiento-comercial", seccion: "ACCESOS", nombre: "Seguimiento Comercial", descripcion: "Ventas, créditos, seguros, tasaciones y leads por local.", url: "https://lolivares284.github.io/seguimiento-comercial/", icon: "externo", visible: (u) => inGroups(u, SEGUIMIENTO_COMERCIAL_GRUPOS) },
   // ---------- Piloto BDC ----------
   // Call center: plataforma externa (otro dueño). Sin enlace no se muestra: Experiencia lo ingresa en el editor.
   { id: "call-center", seccion: "ACCESOS", nombre: "Call center BDC", descripcion: "Gestión de leads del piloto BDC: asignación, contacto y ventas.", url: "", icon: "externo", visible: (u) => inGroups(u, BDC_GRUPOS) },
