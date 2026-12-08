@@ -1,11 +1,15 @@
 import { useEffect, useState } from "react"
-import { Plus, Trash2 } from "lucide-react"
+import { ExternalLink, Plus, Trash2 } from "lucide-react"
 import { DEFAULT_CARDS, ROLE_GROUPS, getPortalConfig, savePortalConfig, type PortalOverride, type PortalSection } from "../services/portalAccess"
 
 // Gestión › Datos: tarjetas del inicio por tarjetas (perfiles distintos de Experiencia/PM).
 // Permite cambiar nombre, descripción y enlace (por ejemplo, a una interfaz separada),
-// apagar una tarjeta y agregar accesos a otros sistemas por grupo de perfiles.
-type Row = PortalOverride & { defNombre?: string; defDescripcion?: string; defUrl?: string }
+// apagar una tarjeta, limitar quién la ve (grupos de perfiles y/o personas por correo)
+// y agregar accesos a otros sistemas.
+type Row = PortalOverride & { defNombre?: string; defDescripcion?: string; defUrl?: string; correosTexto?: string }
+
+const parseCorreos = (text?: string) =>
+  Array.from(new Set(String(text || "").split(/[\s,;]+/).map((c) => c.trim().toLowerCase()).filter((c) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c))))
 
 export default function PortalAccessEditor() {
   const [rows, setRows] = useState<Row[]>([])
@@ -18,9 +22,9 @@ export default function PortalAccessEditor() {
       const byId = new Map((config.items || []).map((o) => [o.id, o]))
       const base: Row[] = DEFAULT_CARDS.map((def) => {
         const o = byId.get(def.id)
-        return { id: def.id, seccion: def.seccion, nombre: o?.nombre || "", descripcion: o?.descripcion || "", url: o?.url || "", activo: o?.activo !== false, defNombre: def.nombre, defDescripcion: def.descripcion, defUrl: def.url }
+        return { id: def.id, seccion: def.seccion, nombre: o?.nombre || "", descripcion: o?.descripcion || "", url: o?.url || "", activo: o?.activo !== false, grupos: o?.grupos || [], correosTexto: (o?.correos || []).join(", "), defNombre: def.nombre, defDescripcion: def.descripcion, defUrl: def.url }
       })
-      const custom = (config.items || []).filter((o) => o.custom).map((o) => ({ ...o, activo: o.activo !== false }))
+      const custom = (config.items || []).filter((o) => o.custom).map((o) => ({ ...o, activo: o.activo !== false, correosTexto: (o.correos || []).join(", ") }))
       setRows([...base, ...custom])
     })
   }, [])
@@ -37,7 +41,7 @@ export default function PortalAccessEditor() {
     try {
       const missing = rows.find((r) => r.custom && (!r.nombre || !r.url))
       if (missing) throw new Error("Cada acceso nuevo necesita nombre y enlace.")
-      const items: PortalOverride[] = rows.map(({ defNombre: _a, defDescripcion: _b, defUrl: _c, ...r }) => r)
+      const items: PortalOverride[] = rows.map(({ defNombre: _a, defDescripcion: _b, defUrl: _c, correosTexto, ...r }) => ({ ...r, correos: parseCorreos(correosTexto) }))
       const result = await savePortalConfig(items)
       setMessage(result.message)
     } catch (err) {
@@ -51,6 +55,7 @@ export default function PortalAccessEditor() {
     <article className="seg-card datos-card portal-editor">
       <h3>Inicio de los demás perfiles</h3>
       <p>Las tarjetas de “Tus tableros” y “Tus accesos”. Deja un campo vacío para usar el texto por defecto. Para mover un tema a otra interfaz, cambia su enlace (https://…).</p>
+      <p><small>“Lo ven”: si no marcas grupos ni escribes correos, se usa la regla por defecto. En enlaces a otros sistemas y plataformas del NUC, lo que marques reemplaza esa regla; en pantallas de DitalApp solo puede restringirla. Ocultar una tarjeta no protege el otro sistema: su login sigue siendo su protección.</small></p>
       {(["TABLEROS", "ACCESOS"] as PortalSection[]).map((s) => (
         <div key={s} className="portal-editor-group">
           <h4>{s === "TABLEROS" ? "Tus tableros" : "Tus accesos"}</h4>
@@ -60,7 +65,7 @@ export default function PortalAccessEditor() {
               <input className="seg-input" placeholder={r.defNombre || "Nombre"} value={r.nombre || ""} onChange={(e) => update(r.id, { nombre: e.target.value })} aria-label="Nombre" />
               <input className="seg-input" placeholder={r.defDescripcion || "Para qué sirve (una línea)"} value={r.descripcion || ""} onChange={(e) => update(r.id, { descripcion: e.target.value })} aria-label="Descripción" />
               <input className="seg-input" placeholder={r.defUrl || "https://…"} value={r.url || ""} onChange={(e) => update(r.id, { url: e.target.value })} aria-label="Enlace" />
-              {r.custom && (
+              {(r.url || r.defUrl) && <a className="seg-btn small" href={r.url || r.defUrl} target="_blank" rel="noopener noreferrer" title="Abrir en otra pestaña"><ExternalLink size={14} /> Abrir</a>}
                 <div className="portal-editor-groups">
                   <span>Lo ven:</span>
                   {ROLE_GROUPS.map((g) => (
@@ -69,10 +74,10 @@ export default function PortalAccessEditor() {
                       {g.label}
                     </label>
                   ))}
-                  <small>Sin marcar = todos.</small>
-                  <button type="button" className="seg-btn small" onClick={() => setRows((list) => list.filter((x) => x.id !== r.id))}><Trash2 size={14} /> Quitar</button>
+                  <input className="seg-input" placeholder="Personas: correo1@ditalcar.cl, correo2@ditalcar.cl" value={r.correosTexto || ""} onChange={(e) => update(r.id, { correosTexto: e.target.value })} aria-label="Personas que la ven (correos)" />
+                  <small>{r.custom ? "Sin marcar ni correos = todos." : "Sin marcar ni correos = regla por defecto."}</small>
+                  {r.custom && <button type="button" className="seg-btn small" onClick={() => setRows((list) => list.filter((x) => x.id !== r.id))}><Trash2 size={14} /> Quitar</button>}
                 </div>
-              )}
             </div>
           ))}
         </div>

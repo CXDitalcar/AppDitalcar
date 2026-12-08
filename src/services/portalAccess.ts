@@ -5,6 +5,7 @@
 import type { UserScope } from "../types"
 import { canAccessContabilidad } from "./contabilidadAccess"
 import { isDitoAdminUser } from "./ditoAccess"
+import roleGroupsData from "../data/roleGroups.json"
 
 export type PortalSection = "TABLEROS" | "ACCESOS"
 export type BadgeKey = "solicitudes" | "bandeja" | "academia" | "seguimiento" | "miLocal" | "frogmi" | "ruta"
@@ -29,20 +30,27 @@ export type PortalCardDef = {
   /** Interfaz con link propio: se abre en otra pestaña aunque sea una ruta de la misma app. */
   newTab?: boolean
   visible: (user: UserScope, perms: PortalPermissions) => boolean
+  /** Plataforma alojada en el NUC (/apps/...): el servidor exige sesión y estos grupos (o la lista configurada). */
+  plataforma?: boolean
 }
 
-// Grupos de perfiles para los accesos que agrega Experiencia.
-export const ROLE_GROUPS: { id: string; label: string; roles: string[] }[] = [
-  { id: "VENTAS", label: "Vendedores", roles: ["VENDEDOR"] },
-  { id: "JEFATURAS", label: "Jefaturas de sucursal", roles: ["JEFATURA_LOCAL"] },
-  { id: "GERENCIAS", label: "Gerencias y jefaturas de marca", roles: ["GERENCIA_MARCA", "JEFATURA_MARCA", "JEFATURA_ZONAL", "GERENCIA_VENTAS", "GERENCIA_COMERCIAL", "GERENCIA_GENERAL", "GERENCIA_ADMINISTRACION"] },
-  { id: "JUNIOR", label: "Asistentes junior", roles: ["ASISTENTE_JUNIOR"] },
-  { id: "CASA_MATRIZ", label: "Casa matriz y apoyo", roles: ["ASISTENTE_GERENCIA", "EQUIPO_COMERCIAL", "ADMINISTRATIVO", "JEFATURA_MARKETING", "JEFATURA_OPERACIONES_COMERCIALES", "JEFATURA_ADMINISTRACION", "JEFATURA_COMERCIAL_CLIENTES"] },
-]
+// Grupos de perfiles para limitar tarjetas. Se comparten con el servidor propio
+// (api/server/plataformas.mjs), por eso viven en src/data/roleGroups.json.
+// Un grupo puede incluir roles y/o áreas funcionales (por ejemplo, Call center).
+export type RoleGroup = { id: string; label: string; roles: string[]; areas?: string[] }
+export const ROLE_GROUPS: RoleGroup[] = roleGroupsData
+
+const normalizeKey = (value?: string) => String(value || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]/gi, "").toLowerCase()
 
 export function roleGroupsFor(user: UserScope) {
-  return ROLE_GROUPS.filter((g) => g.roles.includes(user.role)).map((g) => g.id)
+  const area = normalizeKey(user.areaFunctional)
+  return ROLE_GROUPS.filter((g) => g.roles.includes(user.role) || Boolean(area && g.areas?.some((a) => area.includes(a)))).map((g) => g.id)
 }
+
+const inGroups = (user: UserScope, grupos: string[]) => roleGroupsFor(user).some((g) => grupos.includes(g))
+
+// Grupos por defecto de las plataformas del BDC (los mismos que usa el servidor propio).
+export const BDC_GRUPOS = ["CALL_CENTER", "GERENCIAS"]
 
 const notJunior = (user: UserScope) => user.role !== "ASISTENTE_JUNIOR"
 
@@ -61,6 +69,11 @@ export const DEFAULT_CARDS: PortalCardDef[] = [
   { id: "dito-admin", seccion: "ACCESOS", nombre: "Administración de DITO", descripcion: "Interruptor de la Ruta, respaldo y vaciado, evolutivos anteriores (solo administradores).", url: "/dito-admin", icon: "externo", visible: (u) => isDitoAdminUser(u) },
   { id: "ruta", seccion: "ACCESOS", nombre: "Ruta de Experiencia", descripcion: "Formulario semanal de la sucursal y auditorías.", url: "/formularios", icon: "ruta", badge: "ruta", visible: (_u, p) => p.formularios },
   { id: "seguimiento-comercial", seccion: "ACCESOS", nombre: "Seguimiento Comercial", descripcion: "Ventas, créditos, seguros, tasaciones y leads por local.", url: "https://lolivares284.github.io/seguimiento-comercial/", icon: "externo", visible: notJunior },
+  // ---------- Piloto BDC ----------
+  // Call center: plataforma externa (otro dueño). Sin enlace no se muestra: Experiencia lo ingresa en el editor.
+  { id: "call-center", seccion: "ACCESOS", nombre: "Call center BDC", descripcion: "Gestión de leads del piloto BDC: asignación, contacto y ventas.", url: "", icon: "externo", visible: (u) => inGroups(u, BDC_GRUPOS) },
+  { id: "guias-bdc", seccion: "ACCESOS", nombre: "Guías de llamada BDC", descripcion: "Mensajes aprobados y guías de llamada del piloto (una sola versión para todo el equipo).", url: "/apps/guias-bdc/", newTab: true, plataforma: true, icon: "externo", visible: (u) => inGroups(u, BDC_GRUPOS) },
+  { id: "bdc-dashboard", seccion: "TABLEROS", nombre: "Embudo BDC", descripcion: "Leads, contactos, citas y ventas del piloto BDC por semana, local y marca.", url: "/apps/bdc-dashboard/", newTab: true, plataforma: true, icon: "kpi", visible: (u) => inGroups(u, BDC_GRUPOS) },
 ]
 
 export type PortalOverride = {
@@ -71,7 +84,10 @@ export type PortalOverride = {
   url?: string
   activo?: boolean
   custom?: boolean
+  /** Grupos de perfiles que ven la tarjeta. Vacío = regla por defecto (o todos, si es un acceso nuevo). */
   grupos?: string[]
+  /** Personas (correo) que ven la tarjeta además de los grupos marcados. */
+  correos?: string[]
 }
 
 export type PortalCard = Omit<PortalCardDef, "visible"> & { external: boolean }
@@ -100,20 +116,49 @@ export async function savePortalConfig(items: PortalOverride[]) {
 
 export const isExternalUrl = (url: string) => /^https?:\/\//i.test(url)
 
-export function resolvePortalCards(user: UserScope, perms: PortalPermissions, overrides: PortalOverride[]): PortalCard[] {
+
+// Lista explícita (grupos o personas) configurada por Experiencia.
+function allowedByList(user: UserScope, o?: PortalOverride): boolean | null {
+  const grupos = o?.grupos || []
+  const correos = (o?.correos || []).map((c) => c.toLowerCase())
+  if (!grupos.length && !correos.length) return null
+  return inGroups(user, grupos) || correos.includes(String(user.email || "").toLowerCase())
+}
+
+// Plataformas alojadas en el NUC (/apps/...). En Azure esta ruta no existe y la lista queda vacía,
+// así esas tarjetas solo aparecen cuando DitalApp corre en el servidor propio.
+export async function getPlataformasNuc(): Promise<string[]> {
+  try {
+    const response = await fetch("/api/servidor-propio", { credentials: "include" })
+    if (!response.ok) return []
+    const data = await response.json()
+    return Array.isArray(data?.plataformas) ? data.plataformas.map(String) : []
+  } catch {
+    return []
+  }
+}
+
+export function resolvePortalCards(user: UserScope, perms: PortalPermissions, overrides: PortalOverride[], plataformas: string[] = []): PortalCard[] {
   const byId = new Map(overrides.map((o) => [o.id, o]))
   const groups = roleGroupsFor(user)
   const cards: PortalCard[] = []
   for (const def of DEFAULT_CARDS) {
-    if (!def.visible(user, perms)) continue
     const o = byId.get(def.id)
     if (o?.activo === false) continue
     const url = o?.url || def.url
+    if (!url) continue
+    if (def.plataforma && !plataformas.includes(def.id)) continue
+    // Enlaces a otros sistemas y plataformas del NUC: la lista configurada reemplaza la regla por defecto.
+    // Pantallas internas de DitalApp: la lista solo puede restringir (sus permisos los decide la API).
+    const listed = allowedByList(user, o)
+    const opensElsewhere = isExternalUrl(url) || Boolean(def.plataforma)
+    const visible = listed === null ? def.visible(user, perms) : opensElsewhere ? listed : listed && def.visible(user, perms)
+    if (!visible) continue
     const { visible: _visible, ...rest } = def
     cards.push({ ...rest, nombre: o?.nombre || def.nombre, descripcion: o?.descripcion || def.descripcion, url, external: isExternalUrl(url) || Boolean(def.newTab) })
   }
   for (const o of overrides.filter((item) => item.custom && item.activo !== false && item.url)) {
-    if (o.grupos?.length && !o.grupos.some((g) => groups.includes(g))) continue
+    if (allowedByList(user, o) === false) continue
     cards.push({ id: o.id, seccion: o.seccion, nombre: o.nombre || "Acceso", descripcion: o.descripcion || "", url: o.url!, icon: "externo", external: isExternalUrl(o.url!) })
   }
   return cards

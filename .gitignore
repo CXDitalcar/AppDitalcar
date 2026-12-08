@@ -1,0 +1,10 @@
+node_modules/
+dist/
+api/server/.env
+/datos/
+/respaldos/
+*.log
+*.log.old
+*.tsbuildinfo
+/package-lock.json
+/datos-prueba/

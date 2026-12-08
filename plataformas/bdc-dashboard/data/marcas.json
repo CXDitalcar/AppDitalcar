@@ -1,0 +1,8 @@
+{
+  "_nota": "Tabla de búsqueda marca → importador. Se edita aquí, nunca en cada registro. Si una marca no está, el dashboard la muestra como 'Sin asignar'.",
+  "importadores": {
+    "Stellantis": ["Fiat", "Jeep", "Ram", "Citroën", "Leapmotor", "Peugeot"],
+    "Atara": ["Chery", "Mitsubishi", "Renault", "Nissan", "JMC", "Exeed", "KGM", "GAC"],
+    "Geely": ["Geely"]
+  }
+}

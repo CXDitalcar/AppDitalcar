@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mensajes y guías de llamada · Piloto BDC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#9b1b30;--vino-osc:#3a0d16;--negro:#231f20;--crema:#fbf8ec;--beige:#c8b48f;--borde:#e4dcc6;--txt:#2b2626;--suave:#6f6660;--ok:#2f6b3a;--ok-bg:#e6f0e3;--bor:#8a5a00;--bor-bg:#fbefd5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--txt);font:15px/1.55 Inter,system-ui,sans-serif}
+header{background:var(--vino-osc);color:#fff;padding:22px 20px 18px}
+header h1{font:700 22px/1.2 Montserrat,sans-serif;margin:0 0 4px}
+header p{margin:0;opacity:.85;font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--negro);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px}
+.bar button{font:600 13px Inter,sans-serif;border:1px solid #fff3;background:transparent;color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.bar button.prim{background:var(--vino);border-color:var(--vino)}
+.bar button:hover{border-color:#fff}
+.bar .est{color:#fffb;font-size:12px;margin-left:auto}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px 0;max-width:980px;margin:0 auto}
+nav a{font:600 13px Inter,sans-serif;color:var(--vino);text-decoration:none;border:1px solid var(--vino);border-radius:999px;padding:5px 12px}
+main{max-width:980px;margin:0 auto;padding:8px 20px 60px}
+h2{font:700 19px Montserrat,sans-serif;color:var(--vino);margin:28px 0 6px}
+.nota{color:var(--suave);font-size:13px;margin:0 0 14px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:12px;padding:14px 16px;margin:12px 0}
+.card .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.card h3{font:600 15px Montserrat,sans-serif;margin:0;color:var(--negro)}
+.cuando{font-size:12px;color:var(--suave)}
+.estado{margin-left:auto;font:600 11px Inter,sans-serif;border:0;border-radius:999px;padding:3px 10px;cursor:pointer}
+.estado[data-v="Aprobado"]{background:var(--ok-bg);color:var(--ok)}
+.estado[data-v="Borrador"]{background:var(--bor-bg);color:var(--bor)}
+.copiar{font:600 11px Inter,sans-serif;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--suave)}
+.wa{background:#f3efe2;border-radius:12px 12px 12px 2px;padding:10px 12px;white-space:pre-wrap}
+[contenteditable]{outline:none;border-radius:6px;transition:background .15s}
+[contenteditable]:hover{background:#fff8e6}
+[contenteditable]:focus{background:#fff4d6;box-shadow:0 0 0 2px var(--beige)}
+.paso{display:grid;grid-template-columns:150px 1fr;gap:10px;border-top:1px dashed var(--borde);padding:8px 0}
+.paso:first-of-type{border-top:0}
+.paso b{font:600 13px Inter,sans-serif;color:var(--vino)}
+.paso ul{margin:0;padding-left:18px}
+q{quotes:"«" "»"}
+.comentario{margin-top:8px;font-size:13px;color:var(--suave);border-left:3px solid var(--beige);padding:4px 8px;min-height:1.6em}
+.comentario:empty::before{content:"Comentario (opcional)…";color:#b9b0a6}
+footer{max-width:980px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--suave)}
+@media (max-width:600px){.paso{grid-template-columns:1fr;gap:2px}.bar .est{width:100%;margin:0}}
+@media print{.bar,nav,.copiar{display:none}body{background:#fff}.card{break-inside:avoid}}
+.oficial{font-size:12px;color:var(--suave);margin:8px 0 0}
+.oficial:empty{display:none}
+.aviso{display:none;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bor-bg);color:var(--bor);border:1px solid var(--beige);border-radius:10px;padding:10px 14px;font-size:13px;margin:12px 0 0}
+.aviso.on{display:flex}
+.aviso button{font:600 13px Inter,sans-serif;border:0;background:var(--vino);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+@media print{.aviso{display:none!important}}
+.lectura #btnRestablecer{display:none!important}
+.lectura .estado{pointer-events:none;cursor:default}
+</style>
+</head>
+<body>
+<header>
+<h1>Mensajes y guías de llamada · Piloto BDC</h1>
+<p>Contact Center · Astara Costanera y Vespucio · Borrador editable · 2-dic-2026</p>
+</header>
+<div class="bar">
+<button type="button" class="prim" id="btnDescargar">Descargar versión editada</button>
+<button type="button" id="btnImprimir">Imprimir / PDF</button>
+<button type="button" id="btnRestablecer">Volver al original</button>
+<span class="est" id="est">Cargando…</span>
+</div>
+<nav><a href="#mensajes">Mensajes de WhatsApp</a><a href="#guias">Guías de llamada</a></nav>
+<main>
+<div class="aviso" id="aviso"><span>Hay una versión guardada en este navegador que aún no está en el servidor.</span><button type="button" id="btnPublicar">Publicar la versión guardada en este navegador</button></div>
+<p class="oficial" id="oficial"></p>
+
+<h2 id="mensajes">Mensajes de WhatsApp</h2>
+<p class="nota" data-ed="nota-msj">Se envían con el botón, a mano y con texto predeterminado. Tono: ayudar, sin precios ni condiciones y sin presión por vender. Uno o dos emojis por mensaje.</p>
+
+<div class="card"><div class="top"><h3>Primer contacto</h3><span class="cuando">Si no contesta la llamada</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-primer">¡Hola {nombre}! 👋 Soy {ejecutiva}, orientadora de compra de Ditalcar, concesionaria oficial de {marca} 🚗
+Recibí tu consulta por el {modelo}. ¿Coordinamos una visita para que lo veas en persona, o prefieres que te mande primero la información? 😊</div>
+<div class="comentario" data-ed="c-primer"></div></div>
+
+<div class="card"><div class="top"><h3>Confirmación</h3><span class="cuando">Al agendar</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-confirmacion">¡Listo, {nombre}! 🙌 Tu visita quedó agendada para el {día} a las {hora} en {sucursal}. Te va a atender {vendedor}, a quien le comenté lo que andas buscando. Cualquier cosa, me escribes por aquí 😊</div>
+<div class="comentario" data-ed="c-confirmacion"></div></div>
+
+<div class="card"><div class="top"><h3>Recordatorio</h3><span class="cuando">24 h antes</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-recordatorio">Hola {nombre} 👋 Te recuerdo tu visita de mañana a las {hora} en {sucursal}, con {vendedor}. ¿Nos confirmas? Responde 1 para confirmar o 2 si prefieres reagendar.</div>
+<div class="comentario" data-ed="c-recordatorio">Pendiente: ojalá con botones en vez de escribir 1 o 2. Requiere WhatsApp Business API; por ahora va con texto.</div></div>
+
+<div class="card"><div class="top"><h3>No llegó</h3><span class="cuando">El mismo día</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-nollego">Hola {nombre}, te esperábamos {hoy} en {sucursal} y no alcanzamos a verte. ¡No hay problema! ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</div>
+<div class="comentario" data-ed="c-nollego">Pendiente: las dos opciones de horario, ojalá como botones (opción 1 y opción 2).</div></div>
+
+<div class="card"><div class="top"><h3>Seguimiento · día 2</h3><span class="cuando">Sin cita aún</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-dia2">Hola {nombre} 👋 Te cuento que tenemos el {modelo} en {sucursal} para que lo veas en persona. ¿Te acomoda pasar esta semana? Te reservo un horario 😊</div>
+<div class="comentario" data-ed="c-dia2"></div></div>
+
+<div class="card"><div class="top"><h3>Seguimiento · día 7</h3><span class="cuando">Sin cita aún</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-dia7">Hola {nombre}, ¿cómo vas con la búsqueda? Si te sirve, coordinamos visita a {sucursal} para que veas el {modelo} con calma. ¿Qué día te acomoda?</div>
+<div class="comentario" data-ed="c-dia7"></div></div>
+
+<div class="card"><div class="top"><h3>Seguimiento · día 30</h3><span class="cuando">Cierre del seguimiento</span><button type="button" class="copiar">Copiar</button><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div class="wa" data-ed="m-dia30">Hola {nombre} 😊 ¿Sigues buscando auto? Si ya lo resolviste, cuéntame y cierro tu solicitud. Si no, aquí estoy para ayudarte a ver opciones.</div>
+<div class="comentario" data-ed="c-dia30"></div></div>
+
+<h2 id="guias">Guías de llamada</h2>
+<p class="nota" data-ed="nota-guias">No son guiones fijos, solo un apoyo para conversar con naturalidad. Lo más importante es escuchar qué quiere el cliente y por qué razones va a decidir. Las letras entre paréntesis son del modelo CONSULTA.</p>
+
+<div class="card"><div class="top"><h3>1 · Primera llamada: conexión y levantamiento</h3><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div data-ed="g1">
+<div class="paso"><b>Objetivo</b><div>Que el cliente sienta que lo ayudas, y terminar con una cita.</div></div>
+<div class="paso"><b>Antes de llamar (C)</b><div>Mira el lead: el modelo, el canal y el comentario que dejó.</div></div>
+<div class="paso"><b>Lo que conviene saber</b><div>Sale de la conversación, no es un interrogatorio:<ul><li>Plazo de compra</li><li>Contado o crédito (sin entrar en montos)</li><li>Modelo</li><li>Quién decide</li><li>Auto en parte de pago</li><li>Ganas de visitar</li></ul></div></div>
+<div class="paso"><b>Cliente contesta</b><div><q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar, concesionaria oficial de {marca}. Te llamo por tu consulta del {modelo}. ¿Es un buen momento?</q><br>Si no puede: <q>¿A qué hora te llamo?</q></div></div>
+<div class="paso"><b>Escucha (O)</b><div>Preguntas abiertas, de a una:<ul><li><q>¿Qué te gustaría saber primero?</q></li><li><q>¿Para qué vas a usar el auto?</q></li><li><q>¿Qué es lo más importante para ti al elegir?</q></li></ul></div></div>
+<div class="paso"><b>Engancha a la visita (N · S · L)</b><div>Si pregunta precio, condiciones o detalles técnicos, no entras en eso: lo llevas a sala.<br><q>Esas dudas te las resuelve el vendedor en sala, con todo el detalle. Por lo que me cuentas, lo mejor es que lo veas en persona. Así lo pruebas y resuelves todo de una vez.</q></div></div>
+<div class="paso"><b>Cierra (T)</b><div><q>¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q><br>Cuando acepta: <q>Te va a llegar la confirmación por WhatsApp.</q></div></div>
+<div class="paso"><b>Derivación</b><div><ul><li>HOT (70+) o el cliente pide un vendedor: derivas como prioritario.</li><li>Quiere crédito y no tiene información crediticia: pasa a Santander, que revisa con 40–50% de pie.</li></ul></div></div>
+</div>
+<div class="comentario" data-ed="cg1"></div></div>
+
+<div class="card"><div class="top"><h3>2 · Llamada de recordatorio (unas 2 h antes)</h3><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div data-ed="g2">
+<div class="paso"><b>Objetivo</b><div>Recordarle la visita y que llegue con ganas. No se le pide confirmar: la confirmación sale por WhatsApp cuando el vendedor acepta la cita en Teams.</div></div>
+<div class="paso"><b>Cuándo</b><div>Unas 2 horas antes, como referencia. Se ajusta según la agenda y el horario del Call.</div></div>
+<div class="paso"><b>Abre</b><div><q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar. Te llamo para recordarte tu visita de hoy a las {hora} en {sucursal}. Te va a atender {vendedor}, a quien le comenté lo que andas buscando.</q></div></div>
+<div class="paso"><b>Si no puede (S · T)</b><div>Sin presión: <q>No hay problema. ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q> Avisas el cambio al vendedor.</div></div>
+<div class="paso"><b>Si no contesta</b><div>Lo registras en la planilla. Si después no llega, sigues la guía 3.</div></div>
+</div>
+<div class="comentario" data-ed="cg2">Pendiente: definir si esta llamada se hace a todas las citas o solo a las que no respondieron el recordatorio de 24 h.</div></div>
+
+<div class="card"><div class="top"><h3>3 · No llegó: reagendar el mismo día</h3><button type="button" class="estado" data-v="Aprobado">Aprobado</button></div>
+<div data-ed="g3">
+<div class="paso"><b>Objetivo</b><div>Recuperar la cita, sin reproches.</div></div>
+<div class="paso"><b>Abre (A)</b><div><q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar. {Hoy} te esperábamos en {sucursal} y no alcanzamos a verte 🥺. ¿Te acomoda que coordinemos otro horario?</q></div></div>
+<div class="paso"><b>Escucha (O)</b><div>Deja que cuente qué pasó. Si cambió algo (plazo, modelo, crédito), lo anotas.</div></div>
+<div class="paso"><b>Cierra (T)</b><div>Agendas la visita a sucursal o dejas una tarea de seguimiento.</div></div>
+<div class="paso"><b>Si no contesta</b><div>Botón "No llegó" en la planilla. Si sigue sin respuesta, vuelve al seguimiento de 30 días.</div></div>
+</div>
+<div class="comentario" data-ed="cg3"></div></div>
+
+<div class="card"><div class="top"><h3>4 · Crédito: preaprobado o rechazado</h3><button type="button" class="estado" data-v="Borrador">Borrador</button></div>
+<div data-ed="g4">
+<div class="paso"><b>Objetivo</b><div>Usar la pre-evaluación de Santander para motivar la visita.</div></div>
+<div class="paso"><b>Preaprobado</b><div><q>Hola {nombre}, tengo buenas noticias: tu crédito para el {modelo} viene preaprobado. Lo mejor es que vengas a verlo y {vendedor} te muestra las opciones. ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q></div></div>
+<div class="paso"><b>Rechazado</b><div>Siempre por teléfono, nunca por WhatsApp.<br><q>No te preocupes, tenemos otras opciones para que puedas tener el auto que quieres. ¿Te ayudo a revisarlas?</q><ul><li>No das el motivo: lo explica Santander.</li><li>No prometes aprobación (L).</li><li>Ofreces alternativas sin imponer (S): más pie, codeudor, otra versión o seminuevos. Las revisas con Santander.</li></ul></div></div>
+</div>
+<div class="comentario" data-ed="cg4">Pendiente: revisar el speech del rechazado.</div></div>
+
+</main>
+<footer data-ed="pie">Piloto BDC · Ditalcar · Equipo de Innovación. Fuente: Plan BDC Ditalcar — Implementación, procedimiento comercial del piloto y acuerdos del 30 de noviembre y 1 de diciembre.</footer>
+
+<script>
+(function(){
+var CLAVE='mensajes-guias';var KEY_VIEJO='bdc-mensajes-guias-v2';
+var est=document.getElementById('est');
+var eds=[].slice.call(document.querySelectorAll('[data-ed]'));
+var original={};
+eds.forEach(function(e){original[e.getAttribute('data-ed')]=e.innerHTML;});
+var estados=[].slice.call(document.querySelectorAll('.estado'));
+var estOrig=estados.map(function(b){return b.getAttribute('data-v');});
+var puedeEditar=false,timer,cola=Promise.resolve(),pend=0,sucio=false,timerOn=false;
+function leerViejo(){try{return JSON.parse(localStorage.getItem(KEY_VIEJO)||'null');}catch(e){return null;}}
+function construir(){
+  var d={t:{},s:estados.map(function(b){return b.getAttribute('data-v');})};
+  eds.forEach(function(e){d.t[e.getAttribute('data-ed')]=e.innerHTML;});
+  return d;
+}
+function ponerEstado(b,v){b.setAttribute('data-v',v);b.textContent=v;}
+function aplicar(d){
+  eds.forEach(function(e){var k=e.getAttribute('data-ed');if(d.t&&d.t[k]!=null)e.innerHTML=d.t[k];});
+  if(d.s)estados.forEach(function(b,i){if(d.s[i])ponerEstado(b,d.s[i]);});
+}
+function hora(){return new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});}
+function fecha(iso){try{var f=new Date(iso);if(isNaN(f.getTime()))return String(iso);return f.toLocaleString('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return String(iso);}}
+function pedir(url,opc){
+  opc=opc||{};opc.credentials='same-origin';
+  return fetch(url,opc).then(function(r){
+    if(r.status===401){location.href='/';return new Promise(function(){});}
+    if(r.status===403)throw new Error('tu usuario no tiene permiso para editar');
+    if(!r.ok)throw new Error('el servidor respondió '+r.status);
+    return r.json();
+  });
+}
+function ocultarAviso(){document.getElementById('aviso').classList.remove('on');}
+function enviar(fn){
+  pend++;sucio=true;est.textContent='Guardando…';
+  cola=cola.then(function(){
+    return pedir('api/datos/'+CLAVE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:fn()})});
+  }).then(function(){
+    if(pend===1){sucio=false;est.textContent='Guardado para todo el equipo · '+hora();}
+    ocultarAviso();
+  },function(e){
+    est.textContent='No se pudo guardar: '+((e instanceof TypeError)?'sin conexión con el servidor':(e&&e.message?e.message:'error desconocido'))+'. Tus cambios siguen en pantalla.';
+  }).then(function(){pend--;});
+}
+window.addEventListener('beforeunload',function(ev){if(sucio){ev.preventDefault();ev.returnValue='';}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&timerOn)guardarYa();});
+function guardarYa(){if(!puedeEditar)return;clearTimeout(timer);timerOn=false;enviar(construir);}
+function guardar(){if(!puedeEditar)return;clearTimeout(timer);timerOn=true;sucio=true;est.textContent='Guardando…';timer=setTimeout(guardarYa,1500);}
+document.addEventListener('input',function(ev){if(puedeEditar&&ev.target.closest&&ev.target.closest('[data-ed]'))guardar();});
+estados.forEach(function(b){b.addEventListener('click',function(){if(!puedeEditar)return;ponerEstado(b,b.getAttribute('data-v')==='Aprobado'?'Borrador':'Aprobado');guardarYa();});});
+[].slice.call(document.querySelectorAll('.copiar')).forEach(function(b){b.addEventListener('click',function(){
+var t=b.closest('.card').querySelector('.wa').innerText;
+var ok=function(){var x=b.textContent;b.textContent='Copiado';setTimeout(function(){b.textContent=x;},1200);};
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){});}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}a.remove();}
+});});
+document.getElementById('btnImprimir').addEventListener('click',function(){window.print();});
+document.getElementById('btnRestablecer').addEventListener('click',function(){
+if(!puedeEditar)return;
+if(!confirm('¿Volver al texto original? Se reemplaza la versión guardada para todo el equipo.'))return;
+eds.forEach(function(e){e.innerHTML=original[e.getAttribute('data-ed')];});
+estados.forEach(function(b,i){ponerEstado(b,estOrig[i]);});
+guardarYa();
+});
+document.getElementById('btnDescargar').addEventListener('click',function(){
+var c=document.documentElement.cloneNode(true);
+[].slice.call(c.querySelectorAll('[contenteditable]')).forEach(function(e){e.removeAttribute('contenteditable');e.removeAttribute('spellcheck');});
+var s=c.querySelector('#est');if(s)s.textContent='';c.querySelector('#oficial').textContent='';c.querySelector('#aviso').classList.remove('on');c.querySelector('body').classList.remove('lectura');[].slice.call(c.querySelectorAll('.estado')).forEach(function(x){x.removeAttribute('disabled');});
+var html='<!doctype html>\n'+c.outerHTML;
+var f=new Date();var n='Mensajes y guías de llamada · Piloto BDC · '+f.toISOString().slice(0,10)+'.html';
+var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=n;document.body.appendChild(a);a.click();
+setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+est.textContent='Descargado: '+n;
+});
+
+/* inicio */
+var oficial=document.getElementById('oficial');
+function aplicarModo(){
+  document.body.classList.toggle('lectura',!puedeEditar);
+  eds.forEach(function(e){
+    if(puedeEditar){e.setAttribute('contenteditable','true');e.setAttribute('spellcheck','true');}
+    else{e.removeAttribute('contenteditable');e.removeAttribute('spellcheck');}
+  });
+  estados.forEach(function(b){b.disabled=!puedeEditar;});
+}
+function ofrecerMigracion(){
+  var viejo=leerViejo();if(!viejo||typeof viejo!=='object')return;
+  document.getElementById('aviso').classList.add('on');
+  document.getElementById('btnPublicar').addEventListener('click',function(){
+    aplicar(viejo);
+    clearTimeout(timer);timerOn=false;
+    enviar(function(){return viejo;});
+  });
+}
+Promise.all([pedir('api/yo'),pedir('api/datos/'+CLAVE)]).then(function(r){
+  var yo=r[0]||{},dat=r[1]||{},v=dat.valor;
+  var valido=!!(v&&typeof v==='object');
+  puedeEditar=!!yo.puedeEditar;
+  if(valido)aplicar(v);
+  aplicarModo();
+  oficial.textContent=(valido&&dat.actualizado)?'Versión oficial · actualizada '+fecha(dat.actualizado)+(dat.por?' por '+dat.por:''):'';
+  if(puedeEditar){
+    est.textContent='Haz clic en cualquier texto para editarlo. Los cambios se guardan solos para todo el equipo.';
+    if(v==null)ofrecerMigracion();
+  }else{est.textContent='';}
+},function(err){
+  /* sin servidor: solo lectura con el texto incluido en esta página */
+  puedeEditar=false;aplicarModo();est.textContent='';
+  oficial.textContent='No se pudo conectar con el servidor ('+((err instanceof TypeError)?'sin conexión':(err&&err.message?err.message:'error'))+'). Se muestra la versión incluida en esta página, solo lectura.';
+});
+})();
+</script>
+</body>
+</html>

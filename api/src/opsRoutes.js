@@ -188,10 +188,19 @@ export function registerOpsRoutes({ app, currentUser, isExperienceUser }) {
       const stored = await getAppConfig("PORTAL_ACCESOS")
       let config = { items: [] }
       try { config = { items: [], ...JSON.parse(String(stored?.value || "{}")) } } catch { /* sin configuración */ }
-      if (request.method === "GET") return json(200, config)
+      if (request.method === "GET") {
+        if (isExperienceUser(user)) return json(200, config)
+        // Los demás no ven los correos de otras personas: solo el propio, si está en la lista.
+        const me = String(user.email || "").toLowerCase()
+        const items = (config.items || []).map((item) => {
+          const correos = Array.isArray(item.correos) ? item.correos : []
+          return { ...item, correos: correos.includes(me) ? [me] : correos.length ? ["-"] : [] }
+        })
+        return json(200, { ...config, items, updatedBy: undefined })
+      }
       if (!isExperienceUser(user)) return forbidden()
       const data = await body(request)
-      const clean = (Array.isArray(data.items) ? data.items : []).slice(0, 40).map((item) => {
+      const clean = (Array.isArray(data.items) ? data.items : []).slice(0, 60).map((item) => {
         const url = String(item.url || "").trim()
         if (url && !url.startsWith("/") && !/^https:\/\//i.test(url)) throw new Error(`El enlace de «${item.nombre || item.id}» debe empezar con https://`)
         return {
@@ -202,7 +211,8 @@ export function registerOpsRoutes({ app, currentUser, isExperienceUser }) {
           url,
           activo: item.activo !== false,
           custom: Boolean(item.custom),
-          grupos: Array.isArray(item.grupos) ? item.grupos.map(String).slice(0, 10) : undefined,
+          grupos: Array.isArray(item.grupos) ? item.grupos.map(String).slice(0, 20) : undefined,
+          correos: Array.isArray(item.correos) ? [...new Set(item.correos.map((c) => String(c).trim().toLowerCase()).filter((c) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c)))].slice(0, 100) : undefined,
         }
       }).filter((item) => item.id)
       const next = { items: clean, updatedAt: new Date().toISOString(), updatedBy: user.email }

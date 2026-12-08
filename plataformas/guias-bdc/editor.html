@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guías de llamada · Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--vino:#9b1b30;--vino-osc:#3a0d16;--negro:#231f20;--crema:#fbf8ec;--beige:#c8b48f;--borde:#e4dcc6;--txt:#2b2626;--suave:#6f6660;--ok:#2f6b3a;--ok-bg:#e6f0e3;--bor:#8a5a00;--bor-bg:#fbefd5;
+--alta:#9b1b30;--alta-bg:#f7e1e4;--media:#8a5a00;--media-bg:#fbefd5;--baja:#3d5a73;--baja-bg:#e3ecf3;--sd:#6f6660;--sd-bg:#efebe2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--crema);color:var(--txt);font:15px/1.5 Inter,system-ui,sans-serif}
+header{background:var(--vino-osc);color:#fff;padding:22px 20px 18px}
+header h1{font:700 22px/1.2 Montserrat,sans-serif;margin:0 0 4px}
+header p{margin:0;opacity:.85;font-size:13px}
+.bar{position:sticky;top:0;z-index:20;background:var(--negro);display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px}
+.bar button{font:600 13px Inter,sans-serif;border:1px solid #fff3;background:transparent;color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+.bar button.prim{background:var(--vino);border-color:var(--vino)}
+.bar button:hover{border-color:#fff}
+.bar .est{color:#fffb;font-size:12px;margin-left:auto}
+main{max-width:1080px;margin:0 auto;padding:8px 20px 60px}
+h2{font:700 19px Montserrat,sans-serif;color:var(--vino);margin:26px 0 6px}
+.nota{color:var(--suave);font-size:13px;margin:0 0 12px}
+.ayuda{background:#fff;border:1px dashed var(--beige);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--suave);margin:10px 0 4px}
+.ayuda b{color:var(--txt)}
+/* mensajes */
+details.msjs{background:#fff;border:1px solid var(--borde);border-radius:12px;margin:12px 0}
+details.msjs summary{cursor:pointer;padding:12px 16px;font:600 15px Montserrat,sans-serif;color:var(--negro)}
+details.msjs summary span{font:500 12px Inter,sans-serif;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:2px 9px;margin-left:8px}
+.msj{display:grid;grid-template-columns:170px 1fr auto;gap:10px;border-top:1px dashed var(--borde);padding:10px 16px;align-items:start}
+.msj b{font:600 13px Inter,sans-serif;color:var(--vino)}
+.msj small{display:block;color:var(--suave);font-size:12px;font-weight:400}
+.msj .wa{background:#f3efe2;border-radius:12px 12px 12px 2px;padding:8px 11px;white-space:pre-wrap;font-size:14px}
+.chip{font:600 11px Inter,sans-serif;border:1px solid var(--borde);background:#fff;border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--suave)}
+.chip:hover{border-color:var(--vino);color:var(--vino)}
+/* guías */
+.guia{background:#fff;border:1px solid var(--borde);border-radius:12px;margin:16px 0;overflow:hidden}
+.guia.drop-guia{outline:2px dashed var(--vino);outline-offset:2px}
+.ghead{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--borde);background:#fdfbf4}
+.ghead .num{font:700 13px Montserrat,sans-serif;color:#fff;background:var(--vino);border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center}
+.ghead .gt{font:600 16px Montserrat,sans-serif;color:var(--negro);flex:1;min-width:180px;padding:2px 6px}
+.estado{font:600 11px Inter,sans-serif;border:0;border-radius:999px;padding:4px 11px;cursor:pointer}
+.estado[data-v="Aprobado"]{background:var(--ok-bg);color:var(--ok)}
+.estado[data-v="Borrador"]{background:var(--bor-bg);color:var(--bor)}
+.ib{font:600 13px Inter,sans-serif;border:1px solid var(--borde);background:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--suave);display:inline-grid;place-items:center;padding:0}
+.ib:hover{border-color:var(--vino);color:var(--vino)}
+.ib.del:hover{background:var(--alta-bg)}
+.ib:disabled{opacity:.35;cursor:default}
+table{width:100%;border-collapse:collapse}
+th{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--suave);text-align:left;padding:8px 8px;border-bottom:1px solid var(--borde);background:#fff}
+td{padding:8px;border-bottom:1px dashed var(--borde);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.fila:hover td{background:#fffcf2}
+tr.dragging td{opacity:.4}
+tr.drop-antes td{box-shadow:inset 0 3px 0 var(--vino)}
+tr.drop-despues td{box-shadow:inset 0 -3px 0 var(--vino)}
+.asa{cursor:grab;color:#b9b0a6;font-size:18px;line-height:1;user-select:none;padding:4px 2px;text-align:center}
+.asa:active{cursor:grabbing}
+.c-ord{width:62px;white-space:nowrap}
+.c-prio{width:118px}
+.c-paso{width:190px}
+.c-let{width:78px}
+.c-acc{width:76px;white-space:nowrap;text-align:right}
+select.prio{font:600 12px Inter,sans-serif;border:0;border-radius:999px;padding:4px 8px;cursor:pointer;width:100%}
+select.prio[data-v="Alta"]{background:var(--alta-bg);color:var(--alta)}
+select.prio[data-v="Media"]{background:var(--media-bg);color:var(--media)}
+select.prio[data-v="Baja"]{background:var(--baja-bg);color:var(--baja)}
+select.prio[data-v=""]{background:var(--sd-bg);color:var(--sd)}
+.paso{font:600 13px Inter,sans-serif;color:var(--vino)}
+.let{font:600 12px Inter,sans-serif;color:var(--suave)}
+.let:empty::before{content:"—";color:#cfc6b8}
+.txt ul{margin:2px 0;padding-left:18px}
+q{quotes:"«" "»"}
+[contenteditable]{outline:none;border-radius:6px;transition:background .15s;min-height:1.4em}
+[contenteditable]:hover{background:#fff8e6}
+[contenteditable]:focus{background:#fff4d6;box-shadow:0 0 0 2px var(--beige)}
+.gfoot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 14px;border-top:1px solid var(--borde);background:#fdfbf4}
+.add{font:600 12px Inter,sans-serif;border:1px dashed var(--vino);background:#fff;color:var(--vino);border-radius:999px;padding:5px 12px;cursor:pointer}
+.add:hover{background:var(--alta-bg)}
+.comentario{flex:1;min-width:220px;font-size:13px;color:var(--suave);border-left:3px solid var(--beige);padding:4px 8px}
+.comentario:empty::before{content:"Comentario o pendiente (opcional)…";color:#b9b0a6}
+.vacio{padding:18px;text-align:center;color:var(--suave);font-size:13px}
+.addguia{display:block;width:100%;padding:14px;font-size:14px;border-radius:12px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--negro);color:#fff;border-radius:999px;padding:9px 16px;font-size:13px;display:none;gap:12px;align-items:center;z-index:50;box-shadow:0 6px 20px #0003}
+.toast button{font:600 13px Inter,sans-serif;background:none;border:0;color:#f3c7cf;cursor:pointer}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 30px;font-size:12px;color:var(--suave)}
+@media (max-width:760px){
+  thead{display:none}
+  table,tbody,tr,td{display:block;width:100%}
+  tr.fila{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;padding:10px 12px;border-bottom:1px dashed var(--borde)}
+  td{border:0;padding:0}
+  .c-ord{grid-row:1;grid-column:1;width:auto}
+  .c-prio{grid-row:1;grid-column:2;width:auto;max-width:140px}
+  .c-acc{grid-row:1;grid-column:3;width:auto}
+  .c-paso{grid-column:1/-1;width:auto}
+  .c-let{grid-column:1/-1;width:auto}
+  .c-txt{grid-column:1/-1}
+  .msj{grid-template-columns:1fr}
+  .bar .est{width:100%;margin:0}
+}
+@media print{
+  .bar,.ayuda,.ib,.asa,.add,.gfoot .add,.chip,.toast{display:none!important}
+  body{background:#fff}
+  .guia{break-inside:avoid}
+  details.msjs{display:none}
+  .comentario:empty{display:none}
+  select.prio{appearance:none;-webkit-appearance:none}
+}
+.oficial{font-size:12px;color:var(--suave);margin:8px 0 0}
+.oficial:empty{display:none}
+.aviso{display:none;gap:12px;align-items:center;flex-wrap:wrap;background:var(--bor-bg);color:var(--bor);border:1px solid var(--beige);border-radius:10px;padding:10px 14px;font-size:13px;margin:12px 0 0}
+.aviso.on{display:flex}
+.aviso button{font:600 13px Inter,sans-serif;border:0;background:var(--vino);color:#fff;border-radius:999px;padding:6px 14px;cursor:pointer}
+@media print{.aviso{display:none!important}}
+.lectura #btnRestablecer,.lectura #btnAddGuia,.lectura .ayuda,.lectura .asa,.lectura .ib,.lectura .add,.lectura .c-ord,.lectura .c-acc{display:none!important}
+.lectura .estado{pointer-events:none;cursor:default}
+.lectura select.prio{appearance:none;-webkit-appearance:none;cursor:default;opacity:1}
+</style>
+</head>
+<body>
+<header>
+<h1>Guías de llamada · Editor</h1>
+<p>Piloto BDC · Contact Center · Astara Costanera y Vespucio · Versión de trabajo · 2-dic-2026</p>
+</header>
+<div class="bar">
+<button type="button" class="prim" id="btnDescargar">Descargar versión editada</button>
+<button type="button" id="btnImprimir">Imprimir / PDF</button>
+<button type="button" id="btnRestablecer">Volver al original</button>
+<span class="est" id="est">Cargando…</span>
+</div>
+<main>
+<div class="aviso" id="aviso"><span>Hay una versión guardada en este navegador que aún no está en el servidor.</span><button type="button" id="btnPublicar">Publicar la versión guardada en este navegador</button></div>
+<p class="oficial" id="oficial"></p>
+
+<div class="ayuda"><b>Cómo se usa:</b> haz clic en cualquier texto para editarlo. Arrastra <b>⠿</b> (o usa ↑ ↓) para cambiar el orden de los pasos, también entre guías. Elige la prioridad de cada paso. Con <b>+</b> agregas pasos o guías y con <b>✕</b> los eliminas (puedes deshacer).</div>
+
+<details class="msjs">
+<summary>Mensajes de WhatsApp<span>Aprobados · solo lectura</span></summary>
+<div id="msjs"></div>
+</details>
+
+<h2>Guías de llamada</h2>
+<p class="nota" id="notaGuias" data-campo="nota">No son guiones fijos, solo un apoyo para conversar con naturalidad. Lo más importante es escuchar qué quiere el cliente y por qué razones va a decidir. Las letras son del modelo CONSULTA.</p>
+
+<div id="guias"></div>
+<button type="button" class="add addguia" id="btnAddGuia">+ Agregar guía</button>
+
+</main>
+<footer>Piloto BDC · Ditalcar · Equipo de Innovación. Fuente: Mensajes y guías de llamada aprobados el 2 de diciembre.</footer>
+<div class="toast" id="toast"><span id="toastTxt"></span><button type="button" id="toastUndo">Deshacer</button></div>
+
+<script type="application/json" id="mensajes">
+[
+{"t":"Primer contacto","c":"Si no contesta la llamada","x":"¡Hola {nombre}! 👋 Soy {ejecutiva}, orientadora de compra de Ditalcar, concesionaria oficial de {marca} 🚗\nRecibí tu consulta por el {modelo}. ¿Coordinamos una visita para que lo veas en persona, o prefieres que te mande primero la información? 😊"},
+{"t":"Confirmación","c":"Al agendar","x":"¡Listo, {nombre}! 🙌 Tu visita quedó agendada para el {día} a las {hora} en {sucursal}. Te va a atender {vendedor}, a quien le comenté lo que andas buscando. Cualquier cosa, me escribes por aquí 😊"},
+{"t":"Recordatorio","c":"24 h antes","x":"Hola {nombre} 👋 Te recuerdo tu visita de mañana a las {hora} en {sucursal}, con {vendedor}. ¿Nos confirmas? Responde 1 para confirmar o 2 si prefieres reagendar."},
+{"t":"No llegó","c":"El mismo día","x":"Hola {nombre}, te esperábamos {hoy} en {sucursal} y no alcanzamos a verte. ¡No hay problema! ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?"},
+{"t":"Seguimiento · día 2","c":"Sin cita aún","x":"Hola {nombre} 👋 Te cuento que tenemos el {modelo} en {sucursal} para que lo veas en persona. ¿Te acomoda pasar esta semana? Te reservo un horario 😊"},
+{"t":"Seguimiento · día 7","c":"Sin cita aún","x":"Hola {nombre}, ¿cómo vas con la búsqueda? Si te sirve, coordinamos visita a {sucursal} para que veas el {modelo} con calma. ¿Qué día te acomoda?"},
+{"t":"Seguimiento · día 30","c":"Cierre del seguimiento","x":"Hola {nombre} 😊 ¿Sigues buscando auto? Si ya lo resolviste, cuéntame y cierro tu solicitud. Si no, aquí estoy para ayudarte a ver opciones."}
+]
+</script>
+
+<script type="application/json" id="datos">
+{"nota":"No son guiones fijos, solo un apoyo para conversar con naturalidad. Lo más importante es escuchar qué quiere el cliente y por qué razones va a decidir. Las letras son del modelo CONSULTA.",
+"guias":[
+{"t":"Primera llamada: conexión y levantamiento","e":"Aprobado","c":"","f":[
+{"p":"","n":"Objetivo","l":"","x":"Que el cliente sienta que lo ayudas, y terminar con una cita."},
+{"p":"","n":"Antes de llamar","l":"C","x":"Mira el lead: el modelo, el canal y el comentario que dejó."},
+{"p":"","n":"Lo que conviene saber","l":"","x":"Sale de la conversación, no es un interrogatorio:<ul><li>Plazo de compra</li><li>Contado o crédito (sin entrar en montos)</li><li>Modelo</li><li>Quién decide</li><li>Auto en parte de pago</li><li>Ganas de visitar</li></ul>"},
+{"p":"","n":"Cliente contesta","l":"","x":"<q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar, concesionaria oficial de {marca}. Te llamo por tu consulta del {modelo}. ¿Es un buen momento?</q><br>Si no puede: <q>¿A qué hora te llamo?</q>"},
+{"p":"","n":"Escucha","l":"O","x":"Preguntas abiertas, de a una:<ul><li><q>¿Qué te gustaría saber primero?</q></li><li><q>¿Para qué vas a usar el auto?</q></li><li><q>¿Qué es lo más importante para ti al elegir?</q></li></ul>"},
+{"p":"","n":"Engancha a la visita","l":"N · S · L","x":"Si pregunta precio, condiciones o detalles técnicos, no entras en eso: lo llevas a sala.<br><q>Esas dudas te las resuelve el vendedor en sala, con todo el detalle. Por lo que me cuentas, lo mejor es que lo veas en persona. Así lo pruebas y resuelves todo de una vez.</q>"},
+{"p":"","n":"Cierra","l":"T","x":"<q>¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q><br>Cuando acepta: <q>Te va a llegar la confirmación por WhatsApp.</q>"},
+{"p":"","n":"Derivación","l":"","x":"<ul><li>HOT (70+) o el cliente pide un vendedor: derivas como prioritario.</li><li>Quiere crédito y no tiene información crediticia: pasa a Santander, que revisa con 40–50% de pie.</li></ul>"}
+]},
+{"t":"Llamada de recordatorio (unas 2 h antes)","e":"Aprobado","c":"Pendiente: definir si esta llamada se hace a todas las citas o solo a las que no respondieron el recordatorio de 24 h.","f":[
+{"p":"","n":"Objetivo","l":"","x":"Recordarle la visita y que llegue con ganas. No se le pide confirmar: la confirmación sale por WhatsApp cuando el vendedor acepta la cita en Teams."},
+{"p":"","n":"Cuándo","l":"","x":"Unas 2 horas antes, como referencia. Se ajusta según la agenda y el horario del Call."},
+{"p":"","n":"Abre","l":"","x":"<q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar. Te llamo para recordarte tu visita de hoy a las {hora} en {sucursal}. Te va a atender {vendedor}, a quien le comenté lo que andas buscando.</q>"},
+{"p":"","n":"Si no puede","l":"S · T","x":"Sin presión: <q>No hay problema. ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q> Avisas el cambio al vendedor."},
+{"p":"","n":"Si no contesta","l":"","x":"Lo registras en la planilla. Si después no llega, sigues la guía 3."}
+]},
+{"t":"No llegó: reagendar el mismo día","e":"Aprobado","c":"","f":[
+{"p":"","n":"Objetivo","l":"","x":"Recuperar la cita, sin reproches."},
+{"p":"","n":"Abre","l":"A","x":"<q>Hola {nombre}, soy {ejecutiva}, orientadora de compra de Ditalcar. {Hoy} te esperábamos en {sucursal} y no alcanzamos a verte 🥺. ¿Te acomoda que coordinemos otro horario?</q>"},
+{"p":"","n":"Escucha","l":"O","x":"Deja que cuente qué pasó. Si cambió algo (plazo, modelo, crédito), lo anotas."},
+{"p":"","n":"Cierra","l":"T","x":"Agendas la visita a sucursal o dejas una tarea de seguimiento."},
+{"p":"","n":"Si no contesta","l":"","x":"Botón \"No llegó\" en la planilla. Si sigue sin respuesta, vuelve al seguimiento de 30 días."}
+]},
+{"t":"Crédito: preaprobado o rechazado","e":"Borrador","c":"Pendiente: revisar el speech del rechazado.","f":[
+{"p":"","n":"Objetivo","l":"","x":"Usar la pre-evaluación de Santander para motivar la visita."},
+{"p":"","n":"Preaprobado","l":"","x":"<q>Hola {nombre}, tengo buenas noticias: tu crédito para el {modelo} viene preaprobado. Lo mejor es que vengas a verlo y {vendedor} te muestra las opciones. ¿Te acomoda el {día} a las {hora} o el {día 2} a las {hora 2}?</q>"},
+{"p":"","n":"Rechazado","l":"L · S","x":"Siempre por teléfono, nunca por WhatsApp.<br><q>No te preocupes, tenemos otras opciones para que puedas tener el auto que quieres. ¿Te ayudo a revisarlas?</q><ul><li>No das el motivo: lo explica Santander.</li><li>No prometes aprobación.</li><li>Ofreces alternativas sin imponer: más pie, codeudor, otra versión o seminuevos. Las revisas con Santander.</li></ul>"}
+]}
+]}
+</script>
+
+<script>
+(function(){
+var CLAVE='guias-editor';var KEY_VIEJO='bdc-guias-editor-v1';
+var ORIG=JSON.parse(document.getElementById('datos').textContent);
+var MSJ=JSON.parse(document.getElementById('mensajes').textContent);
+var est=document.getElementById('est');
+var cont=document.getElementById('guias');
+var notaEl=document.getElementById('notaGuias');
+var st, timer, undo=null;
+function clon(o){return JSON.parse(JSON.stringify(o));}
+var puedeEditar=false,cola=Promise.resolve(),pend=0,sucio=false,timerOn=false;
+st=clon(ORIG);
+function leerViejo(){try{var r=localStorage.getItem(KEY_VIEJO);return r?JSON.parse(r):null;}catch(e){return null;}}
+function hora(){return new Date().toLocaleTimeString('es-CL',{hour:'2-digit',minute:'2-digit'});}
+function fecha(iso){try{var f=new Date(iso);if(isNaN(f.getTime()))return String(iso);return f.toLocaleString('es-CL',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return String(iso);}}
+function pedir(url,opc){
+  opc=opc||{};opc.credentials='same-origin';
+  return fetch(url,opc).then(function(r){
+    if(r.status===401){location.href='/';return new Promise(function(){});}
+    if(r.status===403)throw new Error('tu usuario no tiene permiso para editar');
+    if(!r.ok)throw new Error('el servidor respondió '+r.status);
+    return r.json();
+  });
+}
+function ocultarAviso(){document.getElementById('aviso').classList.remove('on');}
+function enviar(fn){
+  pend++;sucio=true;est.textContent='Guardando…';
+  cola=cola.then(function(){
+    return pedir('api/datos/'+CLAVE,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({valor:fn()})});
+  }).then(function(){
+    if(pend===1){sucio=false;est.textContent='Guardado para todo el equipo · '+hora();}
+    ocultarAviso();
+  },function(e){
+    est.textContent='No se pudo guardar: '+((e instanceof TypeError)?'sin conexión con el servidor':(e&&e.message?e.message:'error desconocido'))+'. Tus cambios siguen en pantalla.';
+  }).then(function(){pend--;});
+}
+window.addEventListener('beforeunload',function(ev){if(sucio){ev.preventDefault();ev.returnValue='';}});
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'&&timerOn)guardarYa();});
+function guardarYa(){if(!puedeEditar)return;clearTimeout(timer);timerOn=false;enviar(function(){return st;});}
+function guardar(){if(!puedeEditar)return;clearTimeout(timer);timerOn=true;sucio=true;est.textContent='Guardando…';timer=setTimeout(guardarYa,1500);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+/* mensajes (solo lectura) */
+document.getElementById('msjs').innerHTML=MSJ.map(function(m,i){
+  return '<div class="msj"><b>'+esc(m.t)+'<small>'+esc(m.c)+'</small></b><div class="wa">'+esc(m.x)+'</div><button type="button" class="chip" data-copiar="'+i+'">Copiar</button></div>';
+}).join('');
+document.getElementById('msjs').addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-copiar]');if(!b)return;
+  var t=MSJ[+b.getAttribute('data-copiar')].x;
+  var ok=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar';},1200);};
+  if(navigator.clipboard){navigator.clipboard.writeText(t).then(ok,function(){});}
+});
+
+/* render de guías */
+var PRIOS=[['','Sin definir'],['Alta','Alta'],['Media','Media'],['Baja','Baja']];
+function render(){
+  var CE=puedeEditar?' contenteditable="true"':'',DIS=puedeEditar?'':' disabled';
+  notaEl.innerHTML=st.nota;
+  if(!st.guias.length){cont.innerHTML='<div class="guia"><div class="vacio">No hay guías. Agrega una con el botón de abajo.</div></div>';return;}
+  cont.innerHTML=st.guias.map(function(g,gi){
+    var filas=g.f.map(function(f,fi){
+      return '<tr class="fila" data-g="'+gi+'" data-f="'+fi+'">'+
+        '<td class="c-ord"><span class="asa" title="Arrastra para mover" draggable="true">⠿</span> '+
+          '<button type="button" class="ib" data-acc="subir" title="Subir"'+(fi===0?' disabled':'')+'>↑</button> '+
+          '<button type="button" class="ib" data-acc="bajar" title="Bajar"'+(fi===g.f.length-1?' disabled':'')+'>↓</button></td>'+
+        '<td class="c-prio"><select class="prio" data-v="'+esc(f.p)+'" aria-label="Prioridad"'+DIS+'>'+PRIOS.map(function(p){return '<option value="'+p[0]+'"'+(p[0]===f.p?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></td>'+
+        '<td class="c-paso"><div class="paso"'+CE+' data-campo="n">'+esc(f.n)+'</div></td>'+
+        '<td class="c-let"><div class="let"'+CE+' data-campo="l" title="Letras CONSULTA">'+esc(f.l)+'</div></td>'+
+        '<td class="c-txt"><div class="txt"'+CE+' data-campo="x">'+f.x+'</div></td>'+
+        '<td class="c-acc"><button type="button" class="ib" data-acc="dup" title="Duplicar paso">⧉</button> <button type="button" class="ib del" data-acc="borrar" title="Eliminar paso">✕</button></td>'+
+      '</tr>';
+    }).join('');
+    if(!g.f.length)filas='<tr class="fila vaciaf" data-g="'+gi+'" data-f="-1"><td colspan="6" class="vacio">Sin pasos. Agrega uno o arrastra uno aquí.</td></tr>';
+    return '<section class="guia" data-g="'+gi+'">'+
+      '<div class="ghead"><span class="num">'+(gi+1)+'</span>'+
+        '<div class="gt"'+CE+' data-campo="t">'+esc(g.t)+'</div>'+
+        '<button type="button" class="estado" data-acc="estado" data-v="'+esc(g.e)+'"'+DIS+'>'+esc(g.e)+'</button>'+
+        '<button type="button" class="ib" data-acc="gsubir" title="Subir guía"'+(gi===0?' disabled':'')+'>↑</button>'+
+        '<button type="button" class="ib" data-acc="gbajar" title="Bajar guía"'+(gi===st.guias.length-1?' disabled':'')+'>↓</button>'+
+        '<button type="button" class="ib" data-acc="gordenar" title="Ordenar pasos por prioridad">⇅</button>'+
+        '<button type="button" class="ib del" data-acc="gborrar" title="Eliminar guía">✕</button></div>'+
+      '<table><thead><tr><th class="c-ord">Orden</th><th class="c-prio">Prioridad</th><th class="c-paso">Paso</th><th class="c-let">CONSULTA</th><th>Qué hacer o decir</th><th class="c-acc"></th></tr></thead><tbody>'+filas+'</tbody></table>'+
+      '<div class="gfoot"><button type="button" class="add" data-acc="addpaso">+ Agregar paso</button>'+
+        '<div class="comentario"'+CE+' data-campo="c">'+esc(g.c)+'</div></div>'+
+    '</section>';
+  }).join('');
+}
+
+/* edición de texto */
+document.addEventListener('input',function(ev){
+  if(!puedeEditar)return;
+  var el=ev.target.closest('[data-campo]');if(!el)return;
+  var campo=el.getAttribute('data-campo');
+  if(campo==='nota'){st.nota=el.innerHTML;guardar();return;}
+  var sec=el.closest('.guia');if(!sec)return;var g=st.guias[+sec.getAttribute('data-g')];
+  if(campo==='t'||campo==='c'){g[campo]=el.innerText.trim();}
+  else{var tr=el.closest('tr');var f=g.f[+tr.getAttribute('data-f')];f[campo]=campo==='x'?el.innerHTML:el.innerText.trim();}
+  guardar();
+});
+document.addEventListener('keydown',function(ev){
+  var el=ev.target.closest&&ev.target.closest('[data-campo="n"],[data-campo="l"],[data-campo="t"]');
+  if(el&&ev.key==='Enter'){ev.preventDefault();el.blur();}
+});
+document.addEventListener('change',function(ev){
+  if(!puedeEditar||!ev.target.classList.contains('prio'))return;
+  var tr=ev.target.closest('tr');var f=st.guias[+tr.getAttribute('data-g')].f[+tr.getAttribute('data-f')];
+  f.p=ev.target.value;ev.target.setAttribute('data-v',f.p);guardar();
+});
+
+/* deshacer */
+var toast=document.getElementById('toast'),toastT;
+function avisar(txt,prev){
+  undo=prev;document.getElementById('toastTxt').textContent=txt;toast.style.display='flex';
+  clearTimeout(toastT);toastT=setTimeout(function(){toast.style.display='none';undo=null;},7000);
+}
+document.getElementById('toastUndo').addEventListener('click',function(){
+  if(!undo||!puedeEditar)return;st=undo;undo=null;toast.style.display='none';render();guardarYa();
+});
+
+/* acciones */
+var ORDEN={'Alta':0,'Media':1,'Baja':2,'':3};
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('[data-acc]');if(!b||!puedeEditar)return;
+  var acc=b.getAttribute('data-acc');var sec=b.closest('.guia');var gi=sec?+sec.getAttribute('data-g'):-1;var g=st.guias[gi];
+  var tr=b.closest('tr');var fi=tr?+tr.getAttribute('data-f'):-1;
+  var prev=clon(st);
+  function mover(arr,i,j){var x=arr.splice(i,1)[0];arr.splice(j,0,x);}
+  switch(acc){
+    case 'subir':if(fi>0)mover(g.f,fi,fi-1);break;
+    case 'bajar':if(fi<g.f.length-1)mover(g.f,fi,fi+1);break;
+    case 'dup':g.f.splice(fi+1,0,clon(g.f[fi]));break;
+    case 'borrar':g.f.splice(fi,1);avisar('Paso eliminado',prev);break;
+    case 'addpaso':g.f.push({p:'',n:'Nuevo paso',l:'',x:''});break;
+    case 'estado':g.e=g.e==='Aprobado'?'Borrador':'Aprobado';break;
+    case 'gsubir':if(gi>0)mover(st.guias,gi,gi-1);break;
+    case 'gbajar':if(gi<st.guias.length-1)mover(st.guias,gi,gi+1);break;
+    case 'gordenar':g.f=g.f.map(function(f,i){return[f,i];}).sort(function(a,b){return(ORDEN[a[0].p]-ORDEN[b[0].p])||(a[1]-b[1]);}).map(function(a){return a[0];});break;
+    case 'gborrar':st.guias.splice(gi,1);avisar('Guía eliminada',prev);break;
+    default:return;
+  }
+  render();guardarYa();
+  if(acc==='addpaso'){var s=cont.querySelectorAll('.guia')[gi];var n=s.querySelectorAll('[data-campo="n"]');var el=n[n.length-1];if(el){el.focus();document.execCommand('selectAll',false,null);}}
+});
+document.getElementById('btnAddGuia').addEventListener('click',function(){
+  if(!puedeEditar)return;
+  st.guias.push({t:'Nueva guía',e:'Borrador',c:'',f:[{p:'',n:'Objetivo',l:'',x:''}]});
+  render();guardarYa();
+  var t=cont.querySelectorAll('.gt');var el=t[t.length-1];el.scrollIntoView({behavior:'smooth',block:'center'});el.focus();document.execCommand('selectAll',false,null);
+});
+
+/* arrastrar y soltar (también entre guías) */
+var drag=null;
+cont.addEventListener('dragstart',function(ev){
+  if(!ev.target.classList||!ev.target.classList.contains('asa'))return;
+  var tr=ev.target.closest('tr');drag={g:+tr.getAttribute('data-g'),f:+tr.getAttribute('data-f')};
+  tr.classList.add('dragging');ev.dataTransfer.effectAllowed='move';
+  try{ev.dataTransfer.setData('text/plain','paso');ev.dataTransfer.setDragImage(tr,20,20);}catch(e){}
+});
+function limpiar(){[].forEach.call(cont.querySelectorAll('.drop-antes,.drop-despues,.dragging'),function(e){e.classList.remove('drop-antes','drop-despues','dragging');});}
+cont.addEventListener('dragover',function(ev){
+  if(!drag)return;var tr=ev.target.closest('tr.fila');if(!tr)return;
+  ev.preventDefault();limpiar();
+  var r=tr.getBoundingClientRect();tr.classList.add(ev.clientY<r.top+r.height/2?'drop-antes':'drop-despues');
+});
+cont.addEventListener('drop',function(ev){
+  if(!drag)return;var tr=ev.target.closest('tr.fila');if(!tr){drag=null;limpiar();return;}
+  ev.preventDefault();
+  var tg=+tr.getAttribute('data-g'),tf=+tr.getAttribute('data-f');var despues=tr.classList.contains('drop-despues');
+  var item=st.guias[drag.g].f.splice(drag.f,1)[0];
+  var dest=st.guias[tg].f;var pos;
+  if(tf<0)pos=dest.length;else{pos=tf+(despues?1:0);if(tg===drag.g&&drag.f<pos)pos--;}
+  dest.splice(pos,0,item);drag=null;render();guardarYa();
+});
+cont.addEventListener('dragend',function(){drag=null;limpiar();});
+
+/* barra */
+document.getElementById('btnImprimir').addEventListener('click',function(){window.print();});
+document.getElementById('btnRestablecer').addEventListener('click',function(){
+  if(!puedeEditar)return;
+  if(!confirm('¿Volver al texto original? Se reemplaza la versión guardada para todo el equipo.'))return;
+  st=clon(ORIG);render();guardarYa();
+});
+document.getElementById('btnDescargar').addEventListener('click',function(){
+  var c=document.documentElement.cloneNode(true);
+  c.querySelector('#datos').textContent='\n'+JSON.stringify(st).replace(/<\//g,'<\\/')+'\n';
+  c.querySelector('#guias').innerHTML='';c.querySelector('#msjs').innerHTML='';
+  c.querySelector('#toast').style.display='none';
+  c.querySelector('#est').textContent='';c.querySelector('#oficial').textContent='';c.querySelector('#aviso').classList.remove('on');c.querySelector('body').classList.remove('lectura');c.querySelector('#notaGuias').removeAttribute('contenteditable');
+  var html='<!doctype html>\n'+c.outerHTML;
+  var n='Guías de llamada · Editor · Piloto BDC · '+new Date().toISOString().slice(0,10)+'.html';
+  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=n;document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  est.textContent='Descargado: '+n;
+});
+
+/* inicio */
+var oficial=document.getElementById('oficial');
+function aplicarModo(){
+  document.body.classList.toggle('lectura',!puedeEditar);
+  if(puedeEditar)notaEl.setAttribute('contenteditable','true');else notaEl.removeAttribute('contenteditable');
+}
+function ofrecerMigracion(){
+  var viejo=leerViejo();if(!viejo||!viejo.guias)return;
+  document.getElementById('aviso').classList.add('on');
+  document.getElementById('btnPublicar').addEventListener('click',function(){st=clon(viejo);render();guardarYa();});
+}
+Promise.all([pedir('api/yo'),pedir('api/datos/'+CLAVE)]).then(function(r){
+  var yo=r[0]||{},dat=r[1]||{},v=dat.valor;
+  var valido=!!(v&&v.guias);
+  puedeEditar=!!yo.puedeEditar;
+  st=valido?v:clon(ORIG);
+  aplicarModo();render();
+  oficial.textContent=(valido&&dat.actualizado)?'Versión oficial · actualizada '+fecha(dat.actualizado)+(dat.por?' por '+dat.por:''):'';
+  if(puedeEditar){
+    est.textContent='Los cambios se guardan solos para todo el equipo.';
+    if(v==null)ofrecerMigracion();
+  }else{est.textContent='';}
+},function(err){
+  /* sin servidor: solo lectura con la versión incluida en esta página (nunca editable, para no pisar la versión del equipo) */
+  puedeEditar=false;st=clon(ORIG);aplicarModo();render();est.textContent='';
+  oficial.textContent='No se pudo conectar con el servidor ('+((err instanceof TypeError)?'sin conexión':(err&&err.message?err.message:'error'))+'). Se muestra la versión incluida en esta página, solo lectura.';
+});
+})();
+</script>
+</body>
+</html>

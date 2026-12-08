@@ -8,7 +8,7 @@ import SeguimientoPendientes from "../components/SeguimientoPendientes"
 import { listRequests } from "../services/requestRepository"
 import { computeHomeActivities } from "../services/homeActivities"
 import { useNavBadges } from "../services/navBadges"
-import { getPortalConfig, resolvePortalCards, type PortalCard, type PortalOverride, type PortalPermissions } from "../services/portalAccess"
+import { getPlataformasNuc, getPortalConfig, resolvePortalCards, type PortalCard, type PortalOverride, type PortalPermissions } from "../services/portalAccess"
 import type { RequestItem, UserScope } from "../types"
 import { userLocalList } from "../services/userLocals"
 import "./Portal.css"
@@ -27,6 +27,7 @@ function greeting() {
 export default function Portal({ currentUser, permissions }: { currentUser: UserScope; permissions: PortalPermissions }) {
   const [requests, setRequests] = useState<RequestItem[]>([])
   const [overrides, setOverrides] = useState<PortalOverride[]>([])
+  const [plataformas, setPlataformas] = useState<string[]>([])
   const [showAll, setShowAll] = useState(false)
   const badges = useNavBadges(currentUser)
   const { hash } = useLocation()
@@ -35,6 +36,7 @@ export default function Portal({ currentUser, permissions }: { currentUser: User
     let active = true
     listRequests(currentUser).then((items) => { if (active) setRequests(items) }).catch(() => undefined)
     getPortalConfig().then((config) => { if (active) setOverrides(config.items || []) })
+    getPlataformasNuc().then((list) => { if (active) setPlataformas(list) })
     return () => { active = false }
   }, [currentUser.email, currentUser.role])
 
@@ -45,7 +47,7 @@ export default function Portal({ currentUser, permissions }: { currentUser: User
   const home = useMemo(() => computeHomeActivities(currentUser, requests), [currentUser, requests])
   const todo = [...home.needsAction.filter((item) => !item.id.startsWith("sugerida-")), ...home.pendingItems]
   const suggested = home.needsAction.filter((item) => item.id.startsWith("sugerida-")).slice(0, 3)
-  const cards = resolvePortalCards(currentUser, permissions, overrides)
+  const cards = resolvePortalCards(currentUser, permissions, overrides, plataformas)
   const tableros = cards.filter((c) => c.seccion === "TABLEROS")
   const accesos = cards.filter((c) => c.seccion === "ACCESOS")
   const firstName = currentUser.name.split(" ")[0] || currentUser.name

@@ -1,0 +1,8 @@
+[
+  { "id": "VENTAS", "label": "Vendedores", "roles": ["VENDEDOR"] },
+  { "id": "JEFATURAS", "label": "Jefaturas de sucursal", "roles": ["JEFATURA_LOCAL"] },
+  { "id": "GERENCIAS", "label": "Gerencias y jefaturas de marca", "roles": ["GERENCIA_MARCA", "JEFATURA_MARCA", "JEFATURA_ZONAL", "GERENCIA_VENTAS", "GERENCIA_COMERCIAL", "GERENCIA_GENERAL", "GERENCIA_ADMINISTRACION"] },
+  { "id": "JUNIOR", "label": "Asistentes junior", "roles": ["ASISTENTE_JUNIOR"] },
+  { "id": "CASA_MATRIZ", "label": "Casa matriz y apoyo", "roles": ["ASISTENTE_GERENCIA", "EQUIPO_COMERCIAL", "ADMINISTRATIVO", "JEFATURA_MARKETING", "JEFATURA_OPERACIONES_COMERCIALES", "JEFATURA_ADMINISTRACION", "JEFATURA_COMERCIAL_CLIENTES"] },
+  { "id": "CALL_CENTER", "label": "Call center", "roles": [], "areas": ["callcenter"] }
+]

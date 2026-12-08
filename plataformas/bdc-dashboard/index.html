@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Embudo de leads BDC · DITALCAR</title>
+  <link rel="icon" type="image/png" href="assets/img/isotipo.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#contenido">Ir al contenido</a>
+
+  <div id="banner-ejemplo" class="banner" hidden>
+    <strong>Datos de ejemplo.</strong> Los números son inventados para probar el diseño; el PM los reemplaza por datos reales de Pilot.
+  </div>
+
+  <header class="cab">
+    <div class="cab-in">
+      <img class="logo" src="assets/img/logo-texto-crema-hires.png" alt="DITALCAR" width="3121" height="744">
+      <div class="cab-titulo">
+        <h1>Embudo de leads BDC</h1>
+        <p>Plan BDC · piloto Astara Costanera y Vespucio</p>
+      </div>
+      <p class="estado" id="estado" aria-live="polite"><span class="punto-vivo" aria-hidden="true"></span><span id="estado-txt">Cargando datos…</span></p>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Vistas del dashboard">
+      <button type="button" role="tab" id="tab-embudo" aria-controls="panel-embudo" aria-selected="true" data-tab="embudo">Embudo</button>
+      <button type="button" role="tab" id="tab-evolutivo" aria-controls="panel-evolutivo" aria-selected="false" tabindex="-1" data-tab="evolutivo">Evolutivo</button>
+    </nav>
+  </header>
+
+  <section class="filtros" id="filtros" aria-label="Filtros"></section>
+
+  <main id="contenido">
+    <section id="panel-embudo" class="panel" role="tabpanel" aria-labelledby="tab-embudo"></section>
+    <section id="panel-evolutivo" class="panel" role="tabpanel" aria-labelledby="tab-evolutivo" hidden></section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/funnel.js"></script>
+  <script src="js/evolutivo.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
